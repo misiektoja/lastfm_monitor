@@ -2,7 +2,7 @@
 
 This is a high-level summary of the most important changes.
 
-# Changes in 2.8.2 (TBD)
+# Changes in 2.8.2 (01 Dec 2026)
 
 Version **2.8.2** explains the **Last.fm Pro Required** error instead of reporting it as an unknown failure.
 
