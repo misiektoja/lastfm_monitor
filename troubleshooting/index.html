@@ -800,7 +800,7 @@
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>Authentication
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>[FAIL] Last.fm rejected the configured API key or shared secret
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  Invalid API key - You must be granted a valid key by last.fm
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  To fix: Check that the account owning the key has Last.fm Pro, required for API keys from 1 December 2026. If it has, save a working pair with 'lastfm_monitor --set-lastfm-credentials'
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  To fix: Copy the API key and shared secret from https://www.last.fm/api/accounts and save them with 'lastfm_monitor --set-lastfm-credentials'
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>  Guide: https://misiektoja.github.io/lastfm_monitor/setup-and-first-run/#lastfm-api-key-and-shared-secret
 </code></pre></div>
 <ul>
@@ -832,9 +832,14 @@
 <td><a href="../setup-and-first-run/#user-privacy-settings">User Privacy Settings</a></td>
 </tr>
 <tr>
+<td><code>Last.fm requires a Pro subscription on the account that owns the API key</code></td>
+<td>The Last.fm account that owns the API key has no <a href="../setup-and-first-run/#lastfm-api-key-and-shared-secret">Last.fm Pro</a> subscription</td>
+<td>Subscribe to Last.fm Pro on that account</td>
+</tr>
+<tr>
 <td><code>Last.fm rejected the configured API key or shared secret</code></td>
-<td>The credentials are missing, wrong or suspended, or the account that owns the key has no <a href="../setup-and-first-run/#lastfm-api-key-and-shared-secret">Last.fm Pro</a> subscription</td>
-<td>Check the subscription, then run <code>lastfm_monitor --set-lastfm-credentials</code></td>
+<td>The credentials are missing, mistyped or suspended</td>
+<td>Copy them from the <a href="https://www.last.fm/api/accounts">Last.fm API accounts page</a>, then run <code>lastfm_monitor --set-lastfm-credentials</code></td>
 </tr>
 <tr>
 <td><code>Last.fm is rate limiting requests</code></td>
