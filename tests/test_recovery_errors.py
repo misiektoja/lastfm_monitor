@@ -139,24 +139,24 @@ class TestLastfmStatusMapping:
         assert "recent listening" in advice.summary
         assert monitor.PRIVACY_GUIDE_URL in advice.fix
 
-    # A rejected key can be a valid one whose owner has no Pro, so the fix covers both causes
+    # A missing Pro subscription is error 33, so a rejected key only points to where the values can be copied again
     @pytest.mark.parametrize("error", [
         pylast.WSError(None, "10", "Invalid API key - You must be granted a valid key by last.fm"),
         pylast.WSError(None, "26", "Suspended API key - Access for your account has been suspended"),
         Exception("Invalid API key"),
     ])
-    def test_a_rejected_key_names_the_pro_requirement_and_the_credentials_command(self, error):
+    def test_a_rejected_key_points_to_the_api_accounts_page_and_the_credentials_command(self, error):
         advice = monitor.classify_recovery_error(error)
-        assert "Last.fm Pro" in advice.fix
+        assert monitor.LASTFM_API_ACCOUNTS_URL in advice.fix
         assert "--set-lastfm-credentials" in advice.fix
+        assert "Pro" not in advice.fix
         assert monitor.LASTFM_API_GUIDE_URL in advice.fix
 
     # The key works only while its owner has Pro, so the advice names the subscription rather than asking for --debug
-    def test_pro_required_names_the_subscription_and_the_credentials_command(self):
+    def test_pro_required_names_the_subscription(self):
         advice = monitor.classify_recovery_error(pylast.WSError(None, "33", "Pro Required - The owner of this API key must have an active Pro subscription to call this method"))
         assert advice.summary == "Last.fm requires a Pro subscription on the account that owns the API key"
-        assert "Last.fm Pro" in advice.fix
-        assert "--set-lastfm-credentials" in advice.fix
+        assert "Subscribe to Last.fm Pro" in advice.fix
         assert monitor.LASTFM_API_GUIDE_URL in advice.fix
         assert "--debug" not in advice.fix
 
