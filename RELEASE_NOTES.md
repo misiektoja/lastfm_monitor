@@ -8,7 +8,7 @@ Version **2.8.2** explains the **Last.fm Pro Required** error instead of reporti
 
 **Bug fixes**:
 
-- **BUGFIX:** **Last.fm Pro Required error** - From 1 December 2026 Last.fm answers with error 33 when the account that owns the API key has no **Last.fm Pro**. Monitoring and **`--doctor`** showed Last.fm's raw message and suggested a rerun with `--debug`. The setup wizard saved such a key as unchecked. They now report `Last.fm requires a Pro subscription on the account that owns the API key` and point to the subscription or **`--set-lastfm-credentials`**. Monitoring sends the error alert at once and the wizard asks for the credentials again
+- **BUGFIX:** **Last.fm Pro Required error** - From 1 December 2026 Last.fm answers with error 33 when the account that owns the API key has no **Last.fm Pro**. Monitoring and **`--doctor`** showed Last.fm's raw message and suggested a rerun with `--debug`. The setup wizard saved such a key as unchecked. They now report `Last.fm requires a Pro subscription on the account that owns the API key` and tell you to subscribe on that account. Monitoring sends the error alert at once and the wizard asks for the credentials again. The **rejected-key** error no longer mentions Pro, because Last.fm reports a missing subscription with its own error. It now tells you where to copy the API key and shared secret
 
 # Changes in 2.8.1 (22 Nov 2026)
 
