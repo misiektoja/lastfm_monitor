@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Author: Michal Szymanski <misiektoja-github@rm-rf.ninja>
-v2.8.1
+v2.8.2
 
 Tool implementing real-time tracking of Last.fm users music activity:
 https://github.com/misiektoja/lastfm_monitor/
@@ -19,7 +19,7 @@ curl_cffi (optional, only for friends and profile tracking)
 colorama (optional, only for coloured output in the classic Windows Command Prompt)
 """
 
-VERSION = "2.8.1"
+VERSION = "2.8.2"
 
 # ---------------------------
 # CONFIGURATION SECTION START
@@ -2255,7 +2255,7 @@ RECOVERY_CODES = frozenset({
     "secret.missing", "secret.entry",
     "auth.api_key_invalid",
     "network.unavailable", "network.timeout",
-    "lastfm.rate_limited", "lastfm.unavailable", "lastfm.challenge", "lastfm.website_error",
+    "lastfm.pro_required", "lastfm.rate_limited", "lastfm.unavailable", "lastfm.challenge", "lastfm.website_error",
     "target.missing", "target.invalid", "target.not_found", "target.not_visible",
     "smtp.invalid", "smtp.authentication", "smtp.connection",
     "webhook.invalid", "webhook.rejected", "webhook.rate_limited", "webhook.connection",
@@ -2402,9 +2402,9 @@ def unknown_failure_fix():
     return "Open an issue with this output if the failure continues" if DEBUG_MODE else "Re-run with --debug to see the technical cause"
 
 
-# Returns the fix for a rejected Last.fm key or secret, including a key whose owner has no Pro subscription
+# Returns the fix for a rejected Last.fm API key or shared secret
 def lastfm_credentials_rejected_fix():
-    return f"Check that the account owning the key has Last.fm Pro, required for API keys from 1 December 2026. If it has, save a working pair with '{render_command(['--set-lastfm-credentials'])}'"
+    return f"Copy the API key and shared secret from {LASTFM_API_ACCOUNTS_URL} and save them with '{render_command(['--set-lastfm-credentials'])}'"
 
 
 # Maps one exception plus its status and calling context to stable recovery advice
@@ -2497,6 +2497,8 @@ def classify_recovery_error(error=None, context="runtime", detail="", extra_secr
     # The pylast status is checked first, because Last.fm answers HTTP 200 with a numeric error code in the body.
     if lastfm_status == 17:
         return advice("target.not_visible", "The monitored user hides their recent listening information", "Ask the user to turn off 'Hide recent listening information' in their Last.fm privacy settings", False, PRIVACY_GUIDE_URL)
+    if lastfm_status == 33 or "pro required" in message:
+        return advice("lastfm.pro_required", "Last.fm requires a Pro subscription on the account that owns the API key", f"Subscribe to Last.fm Pro on the Last.fm account that owns the API key. The key works again once the subscription is active", False, LASTFM_API_GUIDE_URL)
     if lastfm_status in (10, 13, 26):
         return advice("auth.api_key_invalid", "Last.fm rejected the configured API key or shared secret", lastfm_credentials_rejected_fix(), False, LASTFM_API_GUIDE_URL)
     if lastfm_status == 29:
@@ -8018,7 +8020,7 @@ def doctor_check_spotify_metadata(report):
         spotify_get_access_token(SP_CLIENT_ID, SP_CLIENT_SECRET, validate_credentials=True)
     except Exception as exc:
         exit_if_out_of_file_descriptors(exc)
-        advice = make_recovery_advice("auth.api_key_invalid", "Spotify did not accept the OAuth app credentials", recovery_fix_with_guide(f"Check SP_CLIENT_ID and SP_CLIENT_SECRET, or save a working pair with '{render_command(['--set-spotify-credentials'])}'", SPOTIFY_APP_GUIDE_URL), False, sanitize_error_text(exc))
+        advice = make_recovery_advice("auth.api_key_invalid", "Spotify did not accept the OAuth app credentials", recovery_fix_with_guide(f"Copy the Client ID and Client Secret from {SPOTIFY_DASHBOARD_URL} and save them with '{render_command(['--set-spotify-credentials'])}'", SPOTIFY_APP_GUIDE_URL), False, sanitize_error_text(exc))
         checks.append(make_doctor_check("Spotify metadata", "WARN", advice.summary, "Track metadata falls back to the anonymous Spotify web player", advice))
     else:
         checks.append(make_doctor_check("Spotify metadata", "PASS", "Spotify accepted the configured OAuth app credentials", "Track metadata uses the OAuth app first, then the anonymous web player"))

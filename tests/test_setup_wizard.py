@@ -824,6 +824,19 @@ class TestASavedCredentialIsSettledBeforeTheHiddenPrompt:
         assert state.secret_updates == {}
 
 
+# A key whose owner has no Last.fm Pro cannot work, so setup does not save it as merely unchecked
+def test_a_key_without_pro_is_not_saved_unchecked(tmp_path, capsys):
+    state = monitor.WizardSetupState(str(tmp_path / "lastfm_monitor.conf"), str(tmp_path / ".env"), dict(monitor._config_template_defaults()))
+    advice = monitor.classify_recovery_error(monitor.pylast.WSError(None, "33", "Pro Required - The owner of this API key must have an active Pro subscription to call this method"))
+
+    monitor._wizard_collect_auth_section(state, input_func=Script(["n"]), getpass_func=Script(["api-key", "api-secret"]), validator=lambda api_key, api_secret: advice)
+
+    output = capsys.readouterr().out
+    assert "Last.fm requires a Pro subscription on the account that owns the API key" in output
+    assert "saved without being checked" not in output
+    assert state.secret_updates == {}
+
+
 # A required question that only re-asks is a trap, so every one of them is answered blank here and then declined
 class TestEveryRequiredQuestionCanBeAbandoned:
 

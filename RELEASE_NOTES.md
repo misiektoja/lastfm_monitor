@@ -2,6 +2,14 @@
 
 This is a high-level summary of the most important changes.
 
+# Changes in 2.8.2 (01 Dec 2026)
+
+Version **2.8.2** explains the **Last.fm Pro Required** error instead of reporting it as an unknown failure.
+
+**Bug fixes**:
+
+- **BUGFIX:** **Last.fm Pro Required error** - From 1 December 2026 Last.fm answers with error 33 when the account that owns the API key has no **Last.fm Pro**. Monitoring and **`--doctor`** showed Last.fm's raw message and suggested a rerun with `--debug`. The setup wizard saved such a key as unchecked. They now report `Last.fm requires a Pro subscription on the account that owns the API key` and tell you to subscribe on that account. Monitoring sends the error alert at once and the wizard asks for the credentials again. The **rejected-key** error no longer mentions Pro, because Last.fm reports a missing subscription with its own error. It now tells you where to copy the API key and shared secret
+
 # Changes in 2.8.1 (22 Nov 2026)
 
 Version **2.8.1** prepares you for the **Last.fm Pro requirement for API keys** that starts on **1 December 2026** and adds **Python 3.15** support. It also fixes a second Spotify pause that could stop your own music, webhook alerts lost to emoji in custom headers and the handling of notification channels that are not fully configured.
