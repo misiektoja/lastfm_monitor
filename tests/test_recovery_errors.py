@@ -118,6 +118,7 @@ class TestLastfmStatusMapping:
         ("13", "auth.api_key_invalid"),
         ("26", "auth.api_key_invalid"),
         ("29", "lastfm.rate_limited"),
+        ("33", "lastfm.pro_required"),
         ("6", "target.not_found"),
         ("7", "target.not_found"),
         ("8", "lastfm.unavailable"),
@@ -149,6 +150,15 @@ class TestLastfmStatusMapping:
         assert "Last.fm Pro" in advice.fix
         assert "--set-lastfm-credentials" in advice.fix
         assert monitor.LASTFM_API_GUIDE_URL in advice.fix
+
+    # The key works only while its owner has Pro, so the advice names the subscription rather than asking for --debug
+    def test_pro_required_names_the_subscription_and_the_credentials_command(self):
+        advice = monitor.classify_recovery_error(pylast.WSError(None, "33", "Pro Required - The owner of this API key must have an active Pro subscription to call this method"))
+        assert advice.summary == "Last.fm requires a Pro subscription on the account that owns the API key"
+        assert "Last.fm Pro" in advice.fix
+        assert "--set-lastfm-credentials" in advice.fix
+        assert monitor.LASTFM_API_GUIDE_URL in advice.fix
+        assert "--debug" not in advice.fix
 
     def test_a_status_that_is_not_a_number_falls_through_to_the_message(self):
         assert monitor.recovery_lastfm_status(pylast.WSError(None, "not a code", "x")) is None
@@ -186,6 +196,7 @@ class TestRetryability:
         (RuntimeError("the request timed out"), True),
         (RuntimeError("connection refused"), True),
         (pylast.WSError(None, "10", "Invalid API key"), False),
+        (pylast.WSError(None, "33", "Pro Required"), False),
         (pylast.WSError(None, "17", "Login: User required to be logged in"), False),
         (pylast.WSError(None, "6", "User not found"), False),
     ])
